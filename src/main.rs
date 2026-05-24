@@ -10,6 +10,7 @@ enum Command {
     Pwd,
     Exit,
     Clear,
+    Type,
     Unknown(String),
 }
 
@@ -21,6 +22,7 @@ impl Display for Command {
             Command::Pwd => "pwd".to_string(),
             Command::Exit => "exit".to_string(),
             Command::Clear => "clear".to_string(),
+            Command::Type => "type".to_string(),
             Command::Unknown(s) => s.to_string(),
         };
 
@@ -37,9 +39,26 @@ impl FromStr for Command {
             "pwd" => Ok(Command::Pwd),
             "exit" => Ok(Command::Exit),
             "clear" => Ok(Command::Clear),
+            "type" => Ok(Command::Type),
 
             _ => Ok(Command::Unknown(s.to_string())),
         }
+    }
+}
+
+fn is_valid_command(text: &str) -> bool {
+    match Command::from_str(text) {
+        Ok(Command::Unknown(_)) => false,
+        Ok(_) => true,
+        Err(_) => false,
+    }
+}
+
+fn type_text(text: &str) -> () {
+    if is_valid_command(text) {
+        println!("{} is a shell builtin", text)
+    } else {
+        println!("{}: not found", text)
     }
 }
 fn main() {
@@ -61,6 +80,7 @@ fn main() {
             Command::Exit => break,
             Command::Echo => println!("{}", remainder_text),
             Command::Clear => print!("{esc}[2J{esc}[1;1H", esc = 27 as char),
+            Command::Type => type_text(remainder_text),
             _ => println!("{}: command not found", command),
         };
     }
