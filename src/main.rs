@@ -28,6 +28,6 @@ fn main() {
     io::stdin().read_line(&mut command).unwrap();
 
     match command {
-        _ => println!("{}: command not found", command),
+        _ => println!("{}: command not found", command.trim()),
     };
 }
