@@ -9,7 +9,7 @@ enum Command {
     Echo,
     Pwd,
     Exit,
-    Unknown,
+    Unknown(String),
 }
 
 impl Display for Command {
@@ -19,7 +19,7 @@ impl Display for Command {
             Command::Echo => "echo".to_string(),
             Command::Pwd => "pwd".to_string(),
             Command::Exit => "exit".to_string(),
-            Command::Unknown => "unknown".to_string(),
+            Command::Unknown(s) => s.to_string(),
         };
 
         write!(f, "{}", command_str)
@@ -34,7 +34,7 @@ impl FromStr for Command {
             "echo" => Ok(Command::Echo),
             "pwd" => Ok(Command::Pwd),
             "exit" => Ok(Command::Exit),
-            _ => Ok(Command::Unknown),
+            _ => Ok(Command::Unknown(s.to_string())),
         }
     }
 }
