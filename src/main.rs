@@ -9,6 +9,7 @@ enum Command {
     Echo,
     Pwd,
     Exit,
+    Clear,
     Unknown(String),
 }
 
@@ -19,6 +20,7 @@ impl Display for Command {
             Command::Echo => "echo".to_string(),
             Command::Pwd => "pwd".to_string(),
             Command::Exit => "exit".to_string(),
+            Command::Clear => "clear".to_string(),
             Command::Unknown(s) => s.to_string(),
         };
 
@@ -34,6 +36,8 @@ impl FromStr for Command {
             "echo" => Ok(Command::Echo),
             "pwd" => Ok(Command::Pwd),
             "exit" => Ok(Command::Exit),
+            "clear" => Ok(Command::Clear),
+
             _ => Ok(Command::Unknown(s.to_string())),
         }
     }
@@ -45,10 +49,18 @@ fn main() {
         let mut input = String::new();
         io::stdin().read_line(&mut input).unwrap();
         let trimmed_input = input.trim();
-        let command = Command::from_str(trimmed_input).unwrap();
+        let parts = trimmed_input.split_once(char::is_whitespace);
 
+        let (command_text, remainder_text) = match parts {
+            Some((cmd, args)) => (cmd, args),
+            None => (trimmed_input, ""),
+        };
+
+        let command = Command::from_str(command_text).unwrap();
         match command {
             Command::Exit => break,
+            Command::Echo => println!("{}", remainder_text),
+            Command::Clear => print!("{esc}[2J{esc}[1;1H", esc = 27 as char),
             _ => println!("{}: command not found", command),
         };
     }
