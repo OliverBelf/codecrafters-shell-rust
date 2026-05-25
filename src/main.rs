@@ -3,6 +3,8 @@ use std::io::{self, Write};
 use std::str::FromStr;
 use std::{fmt::Display, path::Path};
 
+use is_executable::IsExecutable;
+
 #[derive(Debug, PartialEq)]
 enum Command {
     Cd,
@@ -60,7 +62,8 @@ fn check_path(text: &str) -> Option<String> {
     for path in split_path {
         let full_path = format!("{}/{}", path, text);
         let final_path = Path::new(&full_path);
-        if final_path.exists() && final_path.is_file() {
+        // if final_path.exists() && final_path.is_file() {
+        if final_path.is_executable() {
             return Some(full_path);
         }
     }
