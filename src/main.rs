@@ -1,4 +1,3 @@
-use join_string::Join;
 #[allow(unused_imports)]
 use std::io::{self, Write};
 use std::str::FromStr;
@@ -55,26 +54,28 @@ fn is_valid_command(text: &str) -> bool {
     }
 }
 
-fn check_path(text: &str) -> bool {
+fn check_path(text: &str) -> Option<String> {
     let path = std::env::var("PATH").unwrap();
     let split_path = path.split(':');
     for path in split_path {
         let full_path = format!("{}/{}", path, text);
         let final_path = Path::new(&full_path);
-        if final_path.exists() {
-            return true;
+        if final_path.exists() && final_path.is_file() {
+            return Some(full_path);
         }
-        println!("{}", full_path);
     }
-    false
+    None
 }
 
 fn type_text(text: &str) -> () {
     if is_valid_command(text) {
         println!("{} is a shell builtin", text)
     } else {
-        check_path(text);
-        println!("{}: not found", text)
+        if let Some(path) = check_path(text) {
+            println!("{} is {}", text, path);
+        } else {
+            println!("{}: not found", text)
+        }
     }
 }
 fn main() {
